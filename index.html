@@ -136,7 +136,7 @@ function render(){
   $("grid").innerHTML=list.map(p=>`<article class="card">${pic(p)}
     <button class="heart" aria-label="Wishlist" onclick="toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button>
     <div class="info"><span class="mu">${p.cat}</span><h3>${p.name}</h3>${price(p)}
-    <button class="btn alt" onclick="add(${p.id})">Add to Cart</button>${isOwner&&p.cat==="Sarees"?`<button class="btn" onclick="pickPhoto(${p.id})">📷 Change Photo</button>`:""}</div></article>`).join("")||"<p>No products found.</p>";
+    <button class="btn alt" onclick="add(${p.id})">Add to Cart</button>${isOwner?`<button class="btn" onclick="pickPhoto(${p.id})">📷 Change Photo</button>`:""}</div></article>`).join("")||"<p>No products found.</p>";
   $("cats").innerHTML=["All",...new Set(PRODUCTS.map(p=>p.cat))].map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';render()">${c}</button>`).join("");
 }
 function toast(m){$("toast").textContent=m;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2500)}
@@ -212,7 +212,7 @@ async function signIn(e){
   const {error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
   if(error)return toast("Sign in failed: "+error.message);
   await checkOwner();shut();
-  toast(isOwner?"Signed in. Tap Change Photo on any saree":"This account is not the owner");
+  toast(isOwner?"Signed in. Tap Change Photo on any product":"This account is not the owner");
 }
 function pickPhoto(id){editId=id;$("file").value="";$("file").click()}
 /* makes phone photos small so the site stays fast */
