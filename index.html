@@ -1,1 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KKCR Textiles</title>
+<style>
+:root{--m:#6d1031;--m2:#3f081c;--g:#d4a64a;--bg:#f6f2ec;--c:#fff;--t:#222;--mu:#756e69}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--m2),var(--m));color:#fff}
+.bar{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px}
+.logo{font:700 26px Georgia,serif;letter-spacing:3px;color:var(--g)}
+.logo small{display:block;font:11px system-ui;letter-spacing:4px;color:#fff}
+#q{flex:1;min-width:180px;padding:11px 14px;border-radius:8px;border:0}
+.icon{background:transparent;color:#fff;font-weight:600}
+.badge{background:var(--g);color:#000;border-radius:20px;padding:1px 7px;font-size:12px}
+nav{background:var(--c);display:flex;gap:8px;overflow-x:auto;padding:10px 16px;box-shadow:0 2px 8px #0001;justify-content:safe center}
+nav button{white-space:nowrap;padding:8px 18px;border-radius:30px;background:var(--bg)}
+nav button.on{background:var(--m);color:#fff}
+main{max-width:1200px;margin:auto;padding:16px}
+.hero{border-radius:16px;padding:48px 24px;color:#fff;min-height:240px;transition:background .6s;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
+.hero h1{font:700 clamp(28px,5vw,48px) Georgia,serif}
+ .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:600px}
+.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;cursor:pointer}
+.btn{background:var(--g);color:#1d1200;padding:11px 22px;border-radius:8px;font-weight:700}
+.btn.alt{background:var(--m);color:#fff}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.perks div{background:var(--c);padding:14px;border-radius:10px;text-align:center;font-size:14px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
+h2{font-family:Georgia,serif;color:var(--m)}
+select{padding:8px;border-radius:8px;border:1px solid #ddd}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:var(--c);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column;transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px #0002}
+.pic{aspect-ratio:3/4;background-color:#eee7dd;width:100%;display:grid;place-items:center;color:#fff;font:600 18px Georgia,serif;background-size:cover;background-position:center top;cursor:pointer}
+.heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--m);font-size:18px}
+.info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font-size:15px}
+.mu{color:var(--mu);font-size:13px}
+.price b{font-size:18px}.price s{color:var(--mu);margin:0 6px}.price em{color:#188038;font-style:normal;font-size:13px}
+.info .btn{margin-top:auto}
+.overlay{position:fixed;inset:0;background:#0008;z-index:10;display:none}
+.overlay.show{display:block}
+.panel{position:absolute;right:0;top:0;height:100%;width:min(420px,100%);background:#fff;padding:18px;overflow:auto}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.qty button{width:28px;height:28px;border-radius:6px;background:var(--bg)}
+.panel input,.panel textarea{width:100%;padding:10px;margin-top:8px;border:1px solid #ddd;border-radius:8px}
+.panel .btn{width:100%;margin-top:12px}
+.close{float:right;background:none;font-size:26px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:30px;z-index:20;display:none}
+footer{background:var(--m2);color:#eee;margin-top:40px;padding:32px 16px;text-align:center;line-height:1.9}
+.link{background:none;color:var(--g);text-decoration:underline}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">KKCR<small>TEXTILES</small></div>
+  <input id="q" type="search" placeholder="Search sarees, shirts...">
+  <button class="icon" id="wishBtn">♡ Wishlist <span class="badge" id="wc">0</span></button>
+  <button class="icon" id="cartBtn">🛒 Cart <span class="badge" id="cc">0</span></button>
+</div></header>
+<nav id="cats"></nav>
+<main>
+  <section class="hero" id="hero"><h1 id="ht"></h1><p id="hs"></p><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now</button><div class="shots" id="shots"></div></section>
+  <div class="perks"><div>🧵 Quality fabrics</div><div>🚚 Home delivery</div><div>💬 Order on WhatsApp</div><div>🏬 Visit our store</div></div>
+  <div class="tools" id="shop"><h2 id="title">All Products</h2>
+    <select id="sort"><option value="">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="off">Biggest Discount</option></select>
+  </div>
+  <div id="grid"></div>
+</main>
+<footer><div class="logo">KKCR</div><p id="contact"></p><p>© 2026 KKCR Textiles</p><button class="link" id="ownerBtn">Owner sign in</button></footer>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="overlay" id="ov"><div class="panel" id="panel"></div></div>
+<div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API) =====
+   Use only the "anon" / "publishable" key. NEVER the secret / service_role key. */
+const SUPABASE_URL = "https://ebumwmrxnjdvnwyxdcvy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hP2R07t3SIIHLHMYf-RZmw_W_wVszFp";
+
+
+/* ===== EDIT YOUR SHOP DETAILS HERE ===== */
+const SHOP = {
+  whatsapp: "",   // country code + number, digits only. Example format: 91XXXXXXXXXX
+  phone: "Add your phone number",
+  address: "Add your shop address"
+};
+/* ===== EDIT YOUR PRODUCTS HERE (sample items and prices) =====
+   img: put a photo file name or link, e.g. "saree1.jpg" */
+const PRODUCTS = [
+ {id:1,name:"Mustard Zari Border Saree",cat:"Sarees",price:3499,mrp:4999,img:"saree3.webp"},
+ {id:2,name:"Mustard Bird Motif Saree",cat:"Sarees",price:1299,mrp:1799,img:"saree1.webp"},
+ {id:11,name:"Yellow Block Print Saree",cat:"Sarees",price:999,mrp:1399,img:"saree2.webp"},
+ {id:3,name:"Formal Cotton Shirt",cat:"Men",price:699,mrp:999,img:""},
+ {id:4,name:"Pure Cotton Dhoti",cat:"Men",price:449,mrp:599,img:""},
+ {id:5,name:"Designer Kurti",cat:"Women",price:899,mrp:1499,img:""},
+ {id:6,name:"Chudidhar Material",cat:"Women",price:1199,mrp:1599,img:""},
+ {id:7,name:"Kids Festive Set",cat:"Kids",price:999,mrp:1399,img:""},
+ {id:8,name:"Kids Cotton Frock",cat:"Kids",price:549,mrp:799,img:""},
+ {id:9,name:"Double Bedsheet Set",cat:"Home",price:849,mrp:1299,img:""},
+ {id:10,name:"Bath Towel Pack",cat:"Home",price:499,mrp:699,img:""}
+];
+const SLIDES=[["Wedding Silk Collection","Grace for every celebration","#6d1031,#b8742a"],["Festival Fashion","New styles for the whole family","#0f4c46,#c99a3b"],["Home Textiles","Soft comfort for every room","#26305f,#8a4b78"]];
+const COLORS={Sarees:"#8e1b45,#d9953b",Men:"#1f3a5f,#5d87a8",Women:"#6a2c70,#d3657b",Kids:"#c2552d,#e8b04a",Home:"#21634f,#86ad78"};
+
+const $=id=>document.getElementById(id);
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+const off=p=>Math.round((1-p.price/p.mrp)*100);
+const find=id=>PRODUCTS.find(p=>p.id===id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let cart=load("kkcr_cart",{}), wish=load("kkcr_wish",[]), cat="All", view="";
+
+function save(){
+  try{localStorage.setItem("kkcr_cart",JSON.stringify(cart));localStorage.setItem("kkcr_wish",JSON.stringify(wish))}catch(e){}
+  $("cc").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+  $("wc").textContent=wish.length;
+}
+function pic(p){
+  const bg=p.img?`url('${p.img}')`:`repeating-linear-gradient(45deg,#fff2 0 3px,transparent 3px 14px),linear-gradient(160deg,${COLORS[p.cat]||"#555,#999"})`;
+  return `<div class="pic" style="background-image:${bg}" onclick="detail(${p.id})">${p.img?"":p.cat}</div>`;
+}
+const price=p=>`<div class="price"><b>${rs(p.price)}</b><s>${rs(p.mrp)}</s><em>${off(p)}% off</em></div>`;
+
+function render(){
+  const q=$("q").value.toLowerCase(), s=$("sort").value;
+  let list=PRODUCTS.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+p.cat).toLowerCase().includes(q));
+  if(s==="low")list.sort((a,b)=>a.price-b.price);
+  if(s==="high")list.sort((a,b)=>b.price-a.price);
+  if(s==="off")list.sort((a,b)=>off(b)-off(a));
+  $("title").textContent=cat==="All"?"All Products":cat;
+  $("grid").innerHTML=list.map(p=>`<article class="card">${pic(p)}
+    <button class="heart" aria-label="Wishlist" onclick="toggleWish(${p.id})">${wish.includes(p.id)?"♥":"♡"}</button>
+    <div class="info"><span class="mu">${p.cat}</span><h3>${p.name}</h3>${price(p)}
+    <button class="btn alt" onclick="add(${p.id})">Add to Cart</button>${isOwner&&p.cat==="Sarees"?`<button class="btn" onclick="pickPhoto(${p.id})">📷 Change Photo</button>`:""}</div></article>`).join("")||"<p>No products found.</p>";
+  $("cats").innerHTML=["All",...new Set(PRODUCTS.map(p=>p.cat))].map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';render()">${c}</button>`).join("");
+}
+function toast(m){$("toast").textContent=m;$("toast").style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").style.display="none",2500)}
+function add(id){cart[id]=(cart[id]||0)+1;save();toast("Added to cart")}
+function change(id,d){cart[id]+=d;if(cart[id]<1)delete cart[id];save();showCart()}
+function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];save();render();if(view==="wish")showWish()}
+function open_(html,v){view=v;$("panel").innerHTML=`<button class="close" onclick="shut()">×</button>`+html;$("ov").classList.add("show")}
+function shut(){view="";$("ov").classList.remove("show")}
+
+function detail(id){
+  const p=find(id);
+  open_(`<h2>${p.name}</h2><br>${pic(p)}<br>${price(p)}<p class="mu">Category: ${p.cat}</p><button class="btn" onclick="add(${id});showCart()">Add to Cart</button>`,"detail");
+}
+function showWish(){
+  open_(`<h2>Wishlist</h2>`+(wish.filter(find).map(id=>`<div class="row"><span>${find(id).name}<br>${rs(find(id).price)}</span><span><button class="btn alt" onclick="add(${id})">Add</button> <button onclick="toggleWish(${id})">Remove</button></span></div>`).join("")||"<p>Your wishlist is empty.</p>"),"wish");
+}
+function showCart(){
+  const ids=Object.keys(cart).map(Number).filter(find);
+  if(!ids.length)return open_("<h2>Your Cart</h2><p>Your cart is empty.</p>","cart");
+  const total=ids.reduce((t,i)=>t+find(i).price*cart[i],0);
+  const old=["nm","ph","ad"].map(i=>$(i)?$(i).value:"");
+  open_(`<h2>Your Cart</h2>`+ids.map(i=>`<div class="row"><span>${find(i).name}<br><b>${rs(find(i).price*cart[i])}</b></span><span class="qty"><button onclick="change(${i},-1)">−</button> ${cart[i]} <button onclick="change(${i},1)">+</button></span></div>`).join("")+
+  `<div class="row"><b>Total</b><b>${rs(total)}</b></div>
+  <input id="nm" placeholder="Your name"><input id="ph" type="tel" placeholder="Mobile number"><textarea id="ad" rows="3" placeholder="Delivery address"></textarea>
+  <button class="btn" onclick="order()">Order on WhatsApp</button>`,"cart");
+  ["nm","ph","ad"].forEach((i,n)=>$(i).value=old[n]);
+}
+function order(){
+  const n=$("nm").value.trim(),ph=$("ph").value.trim(),a=$("ad").value.trim();
+  if(!n||!ph||!a)return toast("Please fill name, mobile and address");
+  if(!SHOP.whatsapp)return toast("Shop owner: add WhatsApp number in the code");
+  let total=0;
+  const items=Object.entries(cart).filter(([i])=>find(+i)).map(([i,q])=>{const p=find(+i);total+=p.price*q;return `${p.name} x ${q} = ${rs(p.price*q)}`}).join("\n");
+  const msg=`New order - KKCR Textiles\n\n${items}\n\nTotal: ${rs(total)}\nName: ${n}\nMobile: ${ph}\nAddress: ${a}`;
+  window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
+}
+
+let slide=0;
+function hero(){const [t,s,c]=SLIDES[slide++%SLIDES.length];$("ht").textContent=t;$("hs").textContent=s;$("hero").style.background=`linear-gradient(120deg,${c})`}
+$("q").oninput=render;$("sort").onchange=render;
+$("cartBtn").onclick=showCart;$("wishBtn").onclick=showWish;
+$("ov").onclick=e=>{if(e.target===$("ov"))shut()};
+$("contact").textContent=`📍 ${SHOP.address} | 📞 ${SHOP.phone}`;
+function shots(){$("shots").innerHTML=PRODUCTS.filter(p=>p.cat==="Sarees"&&p.img).slice(0,3).map(p=>`<img src="${p.img}" alt="${p.name}" onclick="detail(${p.id})">`).join("")}
+
+/* ===== OWNER SIGN IN AND PHOTO CHANGE ===== */
+const db=SUPABASE_URL&&SUPABASE_KEY&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let isOwner=false, editId=null;
+
+async function loadPhotos(){
+  if(!db)return;
+  const {data,error}=await db.from("product_images").select("product_id,url");
+  if(error)return console.error(error);
+  data.forEach(r=>{const p=find(r.product_id);if(p)p.img=r.url});
+  shots();render();
+}
+async function checkOwner(){
+  if(!db)return;
+  const {data:{session}}=await db.auth.getSession();
+  isOwner=false;
+  if(session){const {data}=await db.rpc("is_owner");isOwner=data===true}
+  $("ownerBtn").textContent=session?"Sign out":"Owner sign in";
+  render();
+}
+async function ownerClick(){
+  if(!db)return toast("Owner sign in is not set up yet");
+  const {data:{session}}=await db.auth.getSession();
+  if(session){await db.auth.signOut();await checkOwner();return toast("Signed out")}
+  open_(`<h2>Owner Sign In</h2><form onsubmit="signIn(event)"><input id="em" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn">Sign In</button></form>`,"login");
+}
+async function signIn(e){
+  e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(error)return toast("Sign in failed: "+error.message);
+  await checkOwner();shut();
+  toast(isOwner?"Signed in. Tap Change Photo on any saree":"This account is not the owner");
+}
+function pickPhoto(id){editId=id;$("file").value="";$("file").click()}
+/* makes phone photos small so the site stays fast */
+function shrink(file){
+  return new Promise((ok,fail)=>{
+    const im=new Image(), u=URL.createObjectURL(file);
+    im.onload=()=>{
+      const k=Math.min(1,1200/Math.max(im.width,im.height)), c=document.createElement("canvas");
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+      const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b=>b?ok(b):fail(new Error("Could not process photo")),"image/jpeg",.85);
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);fail(new Error("Please choose a JPG, PNG or WebP photo"))};
+    im.src=u;
+  });
+}
+async function upload(){
+  const file=$("file").files[0], id=editId;
+  if(!file)return;
+  try{
+    toast("Uploading...");
+    const blob=await shrink(file), name=`saree-${id}-${Date.now()}.jpg`;
+    const up=await db.storage.from("sarees").upload(name,blob,{contentType:"image/jpeg"});
+    if(up.error)throw up.error;
+    const url=db.storage.from("sarees").getPublicUrl(name).data.publicUrl;
+    const res=await db.from("product_images").upsert({product_id:id,url});
+    if(res.error)throw res.error;
+    find(id).img=url;shots();render();
+    toast("Photo changed");
+  }catch(e){toast("Upload failed: "+e.message)}
+}
+$("file").onchange=upload;
+$("ownerBtn").onclick=ownerClick;
+shots();
+hero();setInterval(hero,4000);save();render();loadPhotos();checkOwner();
+</script>
+</body>
+</html>
